@@ -58,7 +58,7 @@ export const AboutPage: React.FC = () => {
             <div className="absolute bottom-6 left-6 right-6 p-4 bg-brand-ivory/95 backdrop-blur-sm border border-brand-lightgrey text-center">
               <BrandLogo variant="minimal" className="!h-10 mx-auto" />
               <p className="text-[10px] text-brand-stone uppercase tracking-widest mt-1">
-                Bengaluru Atelier • Limited Batches
+               Atelier • Limited Batches
               </p>
             </div>
           </div>

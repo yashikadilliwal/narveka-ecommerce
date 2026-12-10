@@ -28,10 +28,10 @@ export const BRAND = {
     pinterest: 'https://pinterest.com/narveka',
   },
   contact: {
-    email: 'concierge@narveka.com',
-    phone: '+91 98765 43210',
+    email: 'narvekaofficial@gmail.com',
+    phone: '+91 7023808030',
     hours: 'Mon - Sat: 10:00 AM - 7:00 PM IST',
-    address: 'NARVEKA Atelier & Design Studio, 4th Block, Koramangala, Bengaluru, Karnataka 560034',
+    address: 'NARVEKA Atelier & Design Studio, kala kuan , alwar rajasthan, India',
   },
   shipping: {
     standardDays: '3 - 5 Business Days',

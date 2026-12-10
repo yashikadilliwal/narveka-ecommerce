@@ -106,7 +106,7 @@ export const HomePage: React.FC = () => {
           “NARVEKA is created for those who believe style doesn’t need to be loud. We focus on modern silhouettes, minimal details and everyday comfort — designed to let you be yourself.”
         </blockquote>
         <div className="mt-6 flex items-center justify-center gap-3 text-xs uppercase tracking-widest text-brand-stone">
-          <span>Bengaluru Atelier</span>
+          <span> Atelier</span>
           <span>•</span>
           <span>EST. 2026</span>
         </div>
