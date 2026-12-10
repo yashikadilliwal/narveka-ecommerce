@@ -4,6 +4,8 @@ import React, {
   useContext,
   useEffect,
   useState,
+  useCallback,
+  useRef,
 } from 'react';
 
 import type { Product } from '../types';
@@ -27,9 +29,7 @@ interface ProductContextType {
 }
 
 const ProductContext =
-  createContext<ProductContextType | undefined>(
-    undefined
-  );
+  createContext<ProductContextType | undefined>(undefined);
 
 export const ProductProvider: React.FC<{
   children: React.ReactNode;
@@ -37,44 +37,116 @@ export const ProductProvider: React.FC<{
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const refresh = async () => {
-    setLoading(true);
+  const hasProductsRef = useRef(false);
+  const failedRef = useRef(false);
+  const inFlightRef = useRef<Promise<void> | null>(null);
 
-    try {
-      const data = await api<ApiProduct[]>('/products/');
+  hasProductsRef.current = products.length > 0;
 
-      const formattedProducts: Product[] = data.map(
-        (product) => ({
-          ...product,
-          images: [...product.images]
-            .sort(
-              (a, b) => a.sort_order - b.sort_order
-            )
-            .map((image) => image.url),
-        })
-      );
-
-      setProducts(formattedProducts);
-
-      console.log(
-        'NARVEKA products loaded from Render:',
-        formattedProducts
-      );
-    } catch (error) {
-      console.error(
-        'Failed to load NARVEKA products from Render:',
-        error
-      );
-
-      setProducts([]);
-    } finally {
-      setLoading(false);
+  const refresh = useCallback(async () => {
+    // Prevent duplicate requests while one is already running.
+    if (inFlightRef.current) {
+      return inFlightRef.current;
     }
-  };
+
+    const request = (async () => {
+      // Don't hide products already displayed during a refresh.
+      if (!hasProductsRef.current) {
+        setLoading(true);
+      }
+
+      try {
+        let lastError: unknown;
+
+        // Try up to 3 times if the backend is waking up.
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            const data = await api<ApiProduct[]>('/products/');
+
+            if (!Array.isArray(data)) {
+              throw new Error('Invalid products response from server');
+            }
+
+            const formattedProducts: Product[] = data.map(
+              (product) => ({
+                ...product,
+                images: [...(product.images || [])]
+                  .sort(
+                    (a, b) => a.sort_order - b.sort_order
+                  )
+                  .map((image) => image.url),
+              })
+            );
+
+            setProducts(formattedProducts);
+            failedRef.current = false;
+
+            console.log(
+              'NARVEKA products loaded:',
+              formattedProducts
+            );
+
+            return;
+          } catch (error) {
+            lastError = error;
+
+            console.warn(
+              `Product request attempt ${attempt + 1} failed:`,
+              error
+            );
+
+            if (attempt < 2) {
+              await new Promise((resolve) =>
+                setTimeout(resolve, 2000 * (attempt + 1))
+              );
+            }
+          }
+        }
+
+        failedRef.current = true;
+
+        console.error(
+          'Could not load products after 3 attempts:',
+          lastError
+        );
+
+        // Important: Do NOT clear existing products here.
+      } finally {
+        setLoading(false);
+        inFlightRef.current = null;
+      }
+    })();
+
+    inFlightRef.current = request;
+    return request;
+  }, []);
 
   useEffect(() => {
-    refresh();
-  }, []);
+    void refresh();
+
+    // If the first load failed, try again when the visitor
+    // returns to the store tab.
+    const handleVisibilityChange = () => {
+      if (
+        document.visibilityState === 'visible' &&
+        failedRef.current
+      ) {
+        void refresh();
+      }
+    };
+
+    document.addEventListener(
+      'visibilitychange',
+      handleVisibilityChange
+    );
+
+    return () => {
+      document.removeEventListener(
+        'visibilitychange',
+        handleVisibilityChange
+      );
+    };
+  }, [refresh]);
 
   return (
     <ProductContext.Provider
