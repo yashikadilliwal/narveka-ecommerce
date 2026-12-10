@@ -19,7 +19,7 @@ User=get_user_model()
 def product_qs():
     return Product.objects.filter(active=True).select_related("category").prefetch_related("images","variants","reviews")
 
-@api_view(["GET"])
+@api_view(["GET", "HEAD"])
 @permission_classes([AllowAny])
 def products(request):
     qs=product_qs()
