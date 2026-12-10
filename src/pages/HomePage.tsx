@@ -144,7 +144,7 @@ export const HomePage: React.FC = () => {
         <div className="relative min-h-[500px] md:min-h-[580px] bg-brand-charcoal overflow-hidden flex items-center p-8 sm:p-14 lg:p-20 text-brand-ivory border border-brand-charcoal">
           {/* Background image */}
           <img
-            src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1600&auto=format&fit=crop"
+            src="https://res.cloudinary.com/njdstqqc/image/upload/v1792596295/IMG_6082.png"
             alt="Designed for your everyday"
             className="absolute inset-0 w-full h-full object-cover object-center opacity-40 scale-100 hover:scale-105 transition-transform duration-1000"
           />
